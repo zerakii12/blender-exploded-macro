@@ -46,10 +46,6 @@ python3 scripts/export.py review01 review01/picks.jpg --board-only
 - [运动函数](assets/starter/motion.py)分别控制零件轨迹、取景中心和对焦点。
 - [场景检查](scripts/check_scene.py)检查尺寸、帧率、机位方向和首尾归位。检查完仍需观看成片。
 
-## 示例与来源
-
-运镜研究参考了 Frantic 的 [Pathfinder Edge](https://www.wearefrantic.com/portfolio/avery-dennison/)。这里的贴标机、虚构品牌 SEVRA 腕表和光圈模组均由 Blender 脚本生成。仓库内的演示是本地渲染的无声画面，不含参考广告的原片或原声。隐藏机构用于视觉演示，不作加工依据。
-
 ## English
 
 A Blender and Codex skill for product films with an exploded overview, five macro camera moves and a return to the assembled product. The [starter scenes](assets/starter/) include a label printer, a mechanical watch and an iris module. Use `preview` for keyframes, `scene` for an editable Blender project or `render` for the full PNG sequence. Render settings default to 24 fps and 2560 × 1440. The MP4 exporter produces silent video.
