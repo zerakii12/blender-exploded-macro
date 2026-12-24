@@ -31,7 +31,7 @@
 将仓库放到本地技能目录。需要 Blender 4.5 LTS、Python 3 和带 libx264 的 FFmpeg。以下命令适用于 macOS 和 Linux。
 
 ```bash
-git clone https://github.com/xuxufei12/blender-exploded-macro.git "${CODEX_HOME:-$HOME/.codex}/skills/blender-exploded-macro"
+git clone https://github.com/zerakii12/blender-exploded-macro.git "${CODEX_HOME:-$HOME/.codex}/skills/blender-exploded-macro"
 ```
 
 使用透明工业模板时，默认输出方形 1440 × 1440。要求 4K 时指定 3840 × 3840。导出 10 位 HEVC 需要带 libx265 的 FFmpeg。
