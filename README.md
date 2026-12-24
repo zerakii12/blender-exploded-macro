@@ -1,8 +1,26 @@
 # Blender Exploded Macro
 
-用 Blender 制作多机位产品拆解短片。先让观众看清产品，再沿装配方向分开零件，用五个近景交代结构，最后在镜头回拉时完成组装。
+上传产品细节图，让助手根据外形、材质和装配关系制作 Blender 拆解短片。提供透明工业和银灰棚拍两种风格。
 
-**Blender 4.5 LTS · Cycles · 2560 × 1440 · 24 fps · 8 秒**
+**Blender 4.5 LTS · Cycles · 24 fps**
+
+## Transparent Industrial CGI
+
+![透明工程塑料、精密金属和分层装配的八个关键帧](references/transparent.jpg)
+
+透过工程塑料看清内部结构，借金属倒角和反射表现加工精度。零件在空中逐层装配，微距镜头呈现机械联动。适合相机镜头、无人机、机械手表和耳机等产品。
+
+**只需提供产品细节图。** 在支持此技能和本地 Blender 的助手中选择 `$blender-exploded-macro`，上传图片即可。需要指定交付方式时可以这样写。
+
+> 用 $blender-exploded-macro 按我上传的产品细节图做一条透明工业 CGI 拆解动画。保留外形和配色，先给我看关键帧。
+
+助手解读图片，整理零件、材质和运动关系，再调用 Blender。单张外观图无法确定的内部结构会按示意处理。已有模型或尺寸也可一并提供。
+
+[制作指南](references/transparent-industrial.md) · [查看透明工业模板](assets/transparent/) · [技能说明](SKILL.md)
+
+## 银灰棚拍与多角度悬停
+
+整机悬停后沿装配方向分开零件，用五个近景交代结构，最后在镜头回拉时完成组装。默认 2560 × 1440，8 秒。
 
 ![贴标机与机械腕表同步展开，从五处微距特写回到整机](references/preview.webp)
 
@@ -16,7 +34,20 @@
 git clone https://github.com/xuxufei12/blender-exploded-macro.git "${CODEX_HOME:-$HOME/.codex}/skills/blender-exploded-macro"
 ```
 
-在新对话中输入产品和希望看到的细节。比如先试这条指令。
+使用透明工业模板时，默认输出方形 1440 × 1440。要求 4K 时指定 3840 × 3840。导出 10 位 HEVC 需要带 libx265 的 FFmpeg。
+
+### 试渲透明工业模板
+
+在技能根目录运行以下命令可以预览透明装配动作。把 `switch` 换成 `speaker` 可试另一组动作。每次试渲使用新的输出目录。
+
+```bash
+blender -b --factory-startup --python-exit-code 1 -P assets/transparent/build.py -- switch preview transparent01
+python3 scripts/export.py transparent01 transparent01/picks.jpg --board-only
+```
+
+### 试渲银灰棚拍模板
+
+也可以在对话里指定原有的五机位运镜。
 
 > 用 $blender-exploded-macro 做一条机械腕表拆解广告。先抽出表冠，再依次展开表镜、表盘和机芯。侧拍齿轮，翻到背透，最后拉回完整腕表。先给我看八张关键帧，确认后再渲染。
 
@@ -29,7 +60,7 @@ python3 scripts/export.py review01 review01/picks.jpg --board-only
 
 打开 `review01/picks.jpg` 检查构图。制作新产品时，需在工作副本中替换几何、装配关系、焦点和灯位。[完整渲染和导出流程](references/workflow.md)包含 CPU 与 GPU 选项、独立工程和逐帧检查命令。
 
-## 这套镜头怎样工作
+## 银灰棚拍的五处微距
 
 | 阶段 | 贴标机 | 机械腕表 |
 | --- | --- | --- |
@@ -48,4 +79,4 @@ python3 scripts/export.py review01 review01/picks.jpg --board-only
 
 ## English
 
-A Blender and Codex skill for product films with an exploded overview, five macro camera moves and a return to the assembled product. The [starter scenes](assets/starter/) include a label printer, a mechanical watch and an iris module. Use `preview` for keyframes, `scene` for an editable Blender project or `render` for the full PNG sequence. Render settings default to 24 fps and 2560 × 1440. The MP4 exporter produces silent video.
+Attach product detail images and invoke `$blender-exploded-macro`. The assistant identifies components and prepares a local scene description. Unseen internals are treated as illustrative. [Transparent Industrial CGI](references/transparent-industrial.md) combines refractive housings, machined metal, floating assemblies and macro motion in square renders up to 3840 × 3840. The [original studio workflow](references/workflow.md) uses five macro views and returns to the assembled product in a 16:9 frame. Both workflows support editable Blender scenes, preview frames and silent video.
