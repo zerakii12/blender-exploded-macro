@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Blender 产品视觉 · 选择风格</title>
+<style>
+:root{color-scheme:light;--fg:#181c24;--soft:#5c636d;--line:#dde0e6;--accent:#234fed}
+*{box-sizing:border-box}
+body{background:#f6f7f9;color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;margin:auto;padding:28px clamp(18px,5vw,88px) 48px;max-width:1520px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--line);padding-bottom:19px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:640;letter-spacing:-.35px}.brand span{width:18px;height:18px;background:linear-gradient(155deg,#699cff,#1648f2 70%);border-radius:5px;box-shadow:inset 0 0 0 1px #0001}
+.tag{color:var(--soft);font:11px ui-monospace,monospace;letter-spacing:.08em}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:clamp(24px,4vw,72px);align-items:start}
+h1{font-size:clamp(28px,3.3vw,44px);line-height:1.25;letter-spacing:-.04em;margin:34px 0 9px}p{margin:0;color:var(--soft)}
+#looks{margin:24px 0 18px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{display:block;cursor:pointer;background:white;border-radius:16px;position:relative;overflow:hidden;box-shadow:0 1px 4px #0001;outline:1px solid var(--line);transition:outline-color .15s}
+.card:hover{outline-color:#818794}
+.card:has(:checked){outline:2px solid var(--accent);box-shadow:0 8px 20px #234fed14}
+.card input{position:absolute;right:13px;top:13px;width:20px;height:20px;margin:0;accent-color:var(--accent);cursor:pointer}
+.card img{width:100%;aspect-ratio:1;display:block}
+.copy{padding:14px 16px 19px}.copy strong{font-size:18px}.copy p{margin:5px 0 0;font-size:14px}
+code{font:12px ui-monospace,monospace;color:var(--accent)}
+aside{margin-top:34px;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.2vw,30px);background:#fff}
+label.caption,h2{font-size:15px;font-weight:640;display:block;margin:0 0 9px}
+.tabs,.pair{display:flex;gap:8px}.pair>div{flex:1;min-width:0}
+.tabs label{cursor:pointer;flex:1;text-align:center;font-size:14px;position:relative}
+.tabs span,select,input[type=number]{padding:10px 6px;border:1px solid var(--line);border-radius:9px;width:100%;min-width:0;display:block;font:inherit;color:inherit;background:white}
+select,input[type=number]{padding:10px;height:44px;font-size:14px}
+.tabs input{position:absolute;opacity:0;width:1px}
+.tabs :checked+span{color:var(--accent);background:#eef3ff;border-color:#9fb2ff;font-weight:600}
+.tabs :focus-visible+span,.card:has(:focus-visible){outline:solid 3px #7894ff}
+#video,#format,#hint,#brief{margin-top:21px}
+#hint,.minor{font-size:13px;color:var(--soft)}#hint{background:#f6f7f9;padding:13px;border-radius:10px}
+#brief{border-top:1px solid var(--line);padding-top:20px}
+#prompt{line-height:1.7;min-height:88px;white-space:normal;user-select:all;color:#333b4b;outline-offset:3px}
+button{cursor:pointer;width:100%;padding:12px 14px;font:inherit;font-weight:600;border:0;border-radius:10px;background:var(--accent);color:#fff;margin:15px 0 9px}
+button:disabled{cursor:default;background:#e6e9f0;color:#727986}button:enabled:hover{background:#183dba}
+details{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;color:#364155}
+figure{margin:16px 0 0;flex:1;min-width:0}figure img{width:100%;border-radius:10px}figcaption{font-size:13px;margin-top:5px}
+[hidden]{display:none!important}
+@media(max-width:870px){main{display:block}aside{margin-top:20px}h1{margin-top:22px}}
+@media(max-width:520px){body{font-size:14px;padding-top:16px}.tag{display:none}.copy{padding:11px}.copy strong{font-size:16px}.copy p{font-size:13px}#looks{gap:10px;margin-top:16px}.tabs label{font-size:13px}.tabs span{padding:9px 1px}.tabs{gap:5px}.pair{flex-wrap:wrap}.pair>div{flex-basis:112px}}
+</style>
+<header><div class="brand"><span></span>blender-exploded-macro</div><div class="tag">PRODUCT CGI &nbsp; / &nbsp; BLENDER CYCLES</div></header>
+<main>
+<section>
+<h1>选择产品的材质与光影</h1>
+<p>同一镜头模组、相同机位和灯光。选一种质感，再决定产品要不要动。</p>
+<div id="looks" role="radiogroup" aria-label="视觉风格"></div>
+<details id="examples">
+<summary>看实渲样片 · 同一种透明材质，两种拍法</summary>
+<div class="pair">
+<figure><img id="motion" alt="保持整机的 5 秒环绕动图"><figcaption>整机环绕 · 5 秒循环</figcaption></figure>
+<figure><img id="parts" alt="轴向拆解的四个关键帧"><figcaption>拆解与多角度悬停 · 四帧对照</figcaption></figure>
+</div>
+</details>
+</section>
+<aside>
+<h2>想得到什么？</h2>
+<div class="tabs" id="outputs" role="radiogroup" aria-label="交付类型"></div>
+<div id="video" hidden>
+<div class="pair">
+<div><label class="caption" for="action">产品动作</label><select id="action"></select></div>
+<div><label class="caption" for="camera">运镜</label><select id="camera"></select></div>
+</div>
+</div>
+<p id="hint"></p>
+<div id="format" class="pair">
+<div><label class="caption" for="aspect">画幅</label><select id="aspect"></select></div>
+<div style="flex-grow:1.6"><label class="caption" for="size">分辨率</label><select id="size"></select></div>
+<div id="duration" hidden><label class="caption" for="seconds">秒数</label><input type="number" min="1" max="600" step="0.5" id="seconds" value="8"></div>
+</div>
+<div id="brief">
+<h2>制作指令</h2>
+<div id="prompt" role="status" tabindex="0"></div>
+<button id="copy" type="button" disabled>选择一张风格图</button>
+<p class="minor">复制后发给已安装技能的助手，附上产品图或工程。此页面离线运行，不会上传资料或启动渲染。</p>
+</div>
+</aside>
+</main>
+<script>
+const catalog=__CATALOG__;
+const get=id=>document.getElementById(id);
+function radio(name,key,checked=false){
+  const el=document.createElement("input");
+  el.type="radio";el.name=name;el.value=key;el.checked=checked;return el;
+}
+function tag(type,txt,cls=""){
+  const e=document.createElement(type);e.textContent=txt;e.className=cls;return e;
+}
+for(const [id,look] of Object.entries(catalog.looks)){
+  const card=tag("label","","card"), img=new Image();
+  img.src=look.image;img.alt=look.label+" · Blender 实渲";
+  const body=tag("div","","copy"),title=tag("div","","row");
+  title.append(tag("strong",look.label),tag("code",look.code));
+  body.append(title,tag("p",look.description));
+  card.append(radio("look",id),img,body);
+  get("looks").append(card);
+}
+for(const [id,title] of Object.entries(catalog.outputs)){
+  const item=tag("label","");item.append(radio("output",id,id==="still"),tag("span",title));
+  get("outputs").append(item);
+}
+for(const [id,opts] of [["action",catalog.actions],["camera",catalog.cameras],["aspect",catalog.formats]]){
+  for(const [key,obj] of Object.entries(opts))get(id).add(new Option(obj.label||key,key));
+}
+get("motion").src=catalog.sample;get("parts").src=catalog.hybrid;
+function sizes(){
+  const ratio=get("aspect").value,[a,b]=ratio.split(":").map(Number);
+  get("size").replaceChildren();
+  for(const width of catalog.formats[ratio].widths)get("size").add(new Option(width+" × "+width*b/a));
+  get("size").selectedIndex=1;
+}
+function render(){
+  const mode=document.querySelector('input[name="output"]:checked').value;
+  const look=catalog.looks[document.querySelector('input[name="look"]:checked')?.value];
+  const film=mode==="video",model=mode==="model";
+  get("video").hidden=get("duration").hidden=!film;
+  get("format").hidden=model;
+  const act=catalog.actions[get("action").value],cam=catalog.cameras[get("camera").value];
+  get("hint").textContent=model?"仅处理模型与材质。已有工程保留原有机位、动画和构图，另存副本。":film?act.description+" "+cam.description:"用一个固定机位拍摄装好的产品，交付一张整机效果图。";
+  const btn=get("copy"),prompt=get("prompt");
+  const invalid=film&&(!get("seconds").value||!get("seconds").validity.valid);
+  btn.disabled=!look||invalid;
+  btn.textContent=!look?"选择一张风格图":invalid?"请调整时长":"复制制作指令";
+  if(btn.disabled){
+    prompt.textContent=invalid?"时长可填 1 至 600 秒，精确到半秒。":"点选喜欢的材质图，这里会生成对应的制作指令。";return;
+  }
+  let text="用 $blender-exploded-macro 根据我上传的产品资料，采用 "+(look.prompt||look.label)+" 风格。";
+  const size=get("aspect").value+"，"+get("size").value;
+  if(model)text+="只制作模型或更换材质，保持装配状态，不新增动画。已有工程仅修改指定材质，保留原机位和动画，另存 .blend 副本。";
+  else if(film)text+="做一条 "+get("seconds").value+" 秒的产品视频，"+size+"，24 fps。产品动作选「"+act.label+"」，运镜选「"+cam.label+"」。"+(act.fixed?"保持零件原位，全程不拆开。":"")+"先展示四张关键帧，等我确认后再渲染全片。";
+  else text+="保持整机，用固定机位渲染一张 "+size+" 的 PNG 效果图，无需拆解或动画。";
+  prompt.textContent=text;
+}
+get("aspect").addEventListener("change",()=>{sizes();render()});
+document.addEventListener("input",render);
+document.addEventListener("change",render);
+get("copy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(get("prompt").textContent);get("copy").textContent="已复制"}
+  catch{
+    const selection=window.getSelection(),r=document.createRange();r.selectNodeContents(get("prompt"));
+    selection.removeAllRanges();selection.addRange(r);get("copy").textContent="已选中，请手动复制";
+  }
+});
+sizes();render();
+</script>
+</html>

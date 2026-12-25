@@ -1,4 +1,6 @@
-# 本地制作与复查
+# 经典五机位模板的制作与复查
+
+本页仅适用于既有横版 192 帧的 `assets/starter`。整机、独立换材质和自选运镜见[执行指南](production.md)。
 
 ## 准备工作副本
 
@@ -32,7 +34,7 @@ python3 "$SKILL/scripts/export.py" review01 review01/picks.jpg --board-only
 "$BLENDER" -b --factory-startup --python-exit-code 1 -P source/build.py -- product preview cuts01 --width 832 --samples 8 --frames 56 96 118 138 157 174 178 192
 ```
 
-第一条产出八张 960 × 540 试片。第二条只用这八张预览图拼成对照图，无需整段渲染。第三条专查过渡。观察锐度、遮挡、角度区别、暗部和首尾完整度。有问题就改工作副本，换一个输出目录再试。需要先看连续低清片时，用 render 模式加 `--width 960 --samples 12`，检查和导出也传入 `--width 960`。
+第一条产出四张 960 × 540 试片。第二条将四帧拼成 2 × 2 对照图，无需整段渲染。第三条专查过渡。观察锐度、遮挡、角度区别、暗部和首尾完整度。有问题就改工作副本，换一个输出目录再试。默认先让用户确认四张预览。需要先看连续低清片时，用 render 模式加 `--width 960 --samples 12`，检查和导出也传入 `--width 960`。
 
 ```bash
 "$BLENDER" -b --factory-startup --python-exit-code 1 -P source/build.py -- product render final01

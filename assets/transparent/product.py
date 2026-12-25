@@ -28,13 +28,16 @@ def make_product(cfg):
     unit_mm=5.2/span
     sc.unit_settings.scale_length=.001/unit_mm
     sc.name=str(cfg['name'])
-    groups=cfg['groups']
-    if len(groups)<2:raise ValueError('Supply at least two distinct groups for assembly')
+    fixed=action_def.get('fixed',False)
+    groups=cfg.get('groups') or [{'name':'Body','parts':cfg.get('parts',[])}]
+    if not fixed and len(groups)<2:raise ValueError('Supply at least two distinct groups for assembly')
     if len({g['name'] for g in groups})!=len(groups):raise ValueError('Group names must be unique')
-    if not any(xyz(g.get('separate',O)).length for g in groups):
+    if not fixed and not any(xyz(g.get('separate',O)).length for g in groups):
         raise ValueError('No assembly displacement supplied')
     materials={'clear':pc,'satin_pc':edg,'black':pom,'rubber':matt,'steel':nick,
                'graphite':jet,'bright':chrome,'brass':gold,'copper':brz}
+    for role,kind in catalog['looks'][look_id]['roles'].items():
+        materials[role]=materials[kind] if kind in materials else finishes.material(role,look_id)
     for label,d in cfg.get('materials',{}).items():
         tint=d['color'].lstrip('#')
         if len(tint)!=6:raise ValueError('Expected six hex digits in color')
@@ -105,7 +108,10 @@ def make_product(cfg):
                 for child in obj.children for corner in child.bound_box]
         regions=[(min(q[j] for q in points),max(q[j] for q in points)) for j in range(3)]
         mid=V([(a+b)*.5 for a,b in regions])
-        span0=max(2.49*(q-mid).length for q in points)
+        # Fit a conservative cylinder around the assembled or exploded pose.
+        radius=max(math.hypot(*(q-mid)[:2]) for q in points)
+        vertical=(regions[2][1]-regions[2][0])*.5
+        span0=2.22*max(radius,aspect*math.hypot(radius,vertical))
         return mid,span0
     bpy.context.view_layer.update()
     open_target,open_w=framing(True)
@@ -117,19 +123,63 @@ def make_product(cfg):
     if len(angles)!=3 or any(len(p)!=2 for p in angles):
         raise ValueError('Use three [azimuth,elevation] pairs')
     a0,a1,a2=[V([finite(v) for v in p]) for p in angles]
+    def marker(t):return 1+round((NFR-1)*t)
+    if static:
+        az,el=cfg.get('hero_angles',[24,29])
+        for obj,p,*_ in rig:obj.location=p
+        view(1,finite(az),finite(el),home,home_w*positive(cfg.get('hero_scale',1)),98,0,3.4)
+        cam.animation_data_clear()
+        cd.animation_data_clear()
+        return [r[0] for r in rig],1
+
+    home_w*=positive(cfg.get('wide_scale',1))
+    anchors=[]
+    lookup={g['name']:(ob,p) for g,(ob,p,*_) in zip(groups,rig)}
+    tracking=camera_def['path']=='push' and cfg.get('focus_group')
+    if tracking:
+        subject,origin=lookup[tracking]
+        focus_local=macro-origin
+    if camera_def['path']=='stops':
+        for shot in cfg.get('views',[]):
+            obj,p=lookup[shot['group']]
+            local=xyz(shot['at'])*unit_mm-p
+            az,el=map(finite,shot['angles'])
+            anchors.append((obj,local,positive(shot['width'])*unit_mm,az,el,
+                            finite(shot.get('roll',0)),finite(shot.get('focus_offset',0))*unit_mm,
+                            positive(shot.get('aperture',2.85))))
+        if len(anchors)<2:raise ValueError('Provide at least two product-specific views for hover')
+        for i,v in enumerate(cfg['views']):
+            when=seq.stop_center(action_def,camera_def,len(anchors),i)
+            sc.timeline_markers.new(f"{i+1:02} / {v['group']}",frame=marker(when))
     for f in range(0,NFR+2):
         t=(f-1)/(NFR-1)
-        # All dependent components share a stroke and return to the same datum.
-        work=ease01(t,.568,.66)-ease01(t,.68,.782)
+        work=seq.stroke(action_def,t)
         for obj,p,delta,t0,t1,travel,turn in rig:
-            tr(obj,f,p+delta*(1-ease01(t,t0,t1))+travel*work,tuple(turn*work))
-        approach=ease01(t,.09,.446)
-        push=ease01(t,.437,.599)-ease01(t,.777,.963)
-        width=blend(blend(open_w,home_w,approach),macro_w,push)
-        aim=blend(blend(open_target,home,approach),macro,push)
-        angles0=blend(blend(a0,a1,ease01(t,0,.59)),a2,ease01(t,.68,1))
-        view(f,angles0[0],angles0[1],aim,width,98,fo*push,blend(2.25,3.6,push))
-    for lbl,t in [('Layers',0),('Seat',.44),('Inspect',.595),('Drive',.67),('Return',.782),('Complete',.968)]:
-        sc.timeline_markers.new(lbl,frame=1+round((NFR-1)*t))
-    return [r[0] for r in rig],1+round(.48*(NFR-1))
+            amount=seq.separation(action_def,t,(t0,t1))
+            if fixed:
+                obj.location=p
+            else:
+                tr(obj,f,p+delta*amount+travel*work,tuple(turn*work))
+        # Keep the camera on a moving part, in the part's local coordinates.
+        u=seq.inspect_time(action_def,t)
+        opened=seq.separation(action_def,t)
+        w=blend(home_w,open_w,opened)
+        aim=blend(home,open_target,opened)
+        ab=blend(a0,a2,ease01(t,0,1))
+        wide=(aim,w,ab[0],ab[1],0.,0.,2.9)
+        if camera_def['path']=='orbit':
+            az=ab[0]+camera_def['sweep']*(ease01(t,0,1)-.5)
+            pose=aim,w,az,ab[1],0.,0.,3.3
+        else:
+            focus=subject.location+subject.rotation_euler.to_matrix()@focus_local if tracking else macro
+            close=(focus,macro_w,a1[0],a1[1],0.,fo,3.6)
+            stops=[(ob.location+ob.rotation_euler.to_matrix()@local,*lens)
+                   for ob,local,*lens in anchors]
+            pose=seq.camera_pose(camera_def,u,wide,close,stops)
+        pt,width,az,el,roll,offset,aperture=pose
+        view(f,az,el,pt,width,98,offset,aperture,roll)
+    for i,t in enumerate(action_def['review']):
+        sc.timeline_markers.new(f"Preview {i+1}",frame=marker(t))
+    rest=2 if fixed or 'open' in action_def else marker(.48)
+    return [r[0] for r in rig],rest
 audit_roots,rest=make_product(spec)

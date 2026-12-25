@@ -2,9 +2,19 @@
   "name": "Optical focus barrel / illustrative mechanism",
   "span_mm": 36,
   "seconds": 8,
-  "focus_mm": [0, -13.9, 1.6],
+  "hero_scale": 0.84,
+  "wide_scale": 0.84,
+  "focus_group": "Clear sleeve",
+  "focus_mm": [0, -17.8, 2.7],
   "macro_width_mm": 24,
   "angles": [[15, 11], [-9, 6], [24, 45]],
+  "views": [
+    {"group":"Front retaining rim", "at":[0,-14.42,11.15], "angles":[14,58], "width":21},
+    {"group":"Moving optical cell", "at":[0,-7.4,4.6], "angles":[-39,44], "width":32},
+    {"group":"Clear sleeve", "at":[0,-17.8,3.4], "angles":[28,9], "width":24},
+    {"group":"Rear bayonet", "at":[0,-13.2,-9.4], "angles":[-18,-36], "width":24},
+    {"group":"Rotary collar", "at":[0,-14.5,-3.8], "angles":[-27,15], "width":28}
+  ],
   "materials": {
     "anodized": {"color":"25262a","metallic":0.8,"roughness":0.24,"grain":0.024,"finish":"turned"},
     "pins": {"color":"c78848","metallic":0.94,"roughness":0.2,"finish":"brush_y"},
@@ -20,9 +30,9 @@
       {"shape":"box","at":[0,-13.2,-7.34],"size":[1.65,1.35,0.4],"corner":0.16,"repeat":12,"mat":"pins"}
     ]},
     {"name":"Clear sleeve","separate":[0,0,0],"parts":[
-      {"shape":"ring","at":[0,0,0],"radius":17.8,"inner":15.8,"height":15,"mat":"clear","bevel":0.3},
-      {"shape":"ring","at":[0,0,-6.38],"radius":15.71,"inner":14.75,"height":0.46,"mat":"satin_pc"},
-      {"shape":"ring","at":[0,0,6.52],"radius":15.71,"inner":14.75,"height":0.64,"mat":"satin_pc"},
+      {"shape":"ring","at":[0,0,0],"radius":17.8,"inner":15.8,"height":15,"mat":"housing","bevel":0.3},
+      {"shape":"ring","at":[0,0,-6.38],"radius":15.71,"inner":14.75,"height":0.46,"mat":"trim"},
+      {"shape":"ring","at":[0,0,6.52],"radius":15.71,"inner":14.75,"height":0.64,"mat":"trim"},
       {"shape":"box","at":[0,-17.84,4.74],"size":[0.35,0.12,1.22],"bevel":0.035,"mat":"index"}
     ]},
     {"name":"Rotary collar","separate":[0,0,18.5],"seat":[0.08,0.30],"turn":[0,0,53],"parts":[

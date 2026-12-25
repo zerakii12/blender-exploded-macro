@@ -1,0 +1,53 @@
+{
+  "outputs": {
+    "still": "单张效果图", "video": "产品视频", "model": "仅模型或材质"
+  },
+  "looks": {
+    "transparent": {
+      "code": "L1", "label": "透明工业", "prompt": "Transparent Industrial CGI（透明工程塑料与精密金属）", "description": "有壁厚的透明外壳，搭配精密金属和深黑内件。",
+      "image": "look-transparent.jpg",
+      "roles": {"housing": "clear", "trim": "satin_pc"}
+    },
+    "silver": {
+      "code": "L2", "label": "银灰棚拍", "description": "拉丝银、石墨色与窄边高光，突出轮廓和加工纹理。",
+      "image": "look-silver.jpg",
+      "roles": {"housing": "alloy", "trim": "graphite"}
+    }
+  },
+  "actions": {
+    "intact": {
+      "code": "M0", "label": "保持整机", "description": "零件保持装好状态。可拍静物、环绕展示或材质特写。",
+      "fixed": true, "inspect": [0.14, 0.9], "review": [0, 0.33, 0.66, 1]
+    },
+    "assemble": {
+      "code": "M1", "label": "悬浮装配", "description": "从分层全景开始，分批装合，再演示工作行程。",
+      "seat": [0, 0.44], "work": [0.568, 0.66, 0.68, 0.782], "inspect": [0.44, 0.95],
+      "review": [0, 0.205, 0.67, 1]
+    },
+    "explode": {
+      "code": "M2", "label": "轴向拆解与归位", "description": "先看整机，沿各自连接方向拆开，停留后回装。",
+      "open": [0.09, 0.24], "seat": [0.81, 0.96], "inspect": [0.27, 0.86],
+      "review": [0, 0.25, 0.565, 1]
+    }
+  },
+  "cameras": {
+    "orbit": {
+      "code": "C0", "label": "整机环绕", "description": "绕产品平稳移动，保持全貌，让高光滑过轮廓。",
+      "path": "orbit", "sweep": 68
+    },
+    "macro": {
+      "code": "C1", "label": "微距推进", "description": "从全景推近一处功能核心，跟随动作后拉回。",
+      "path": "push", "approach": 0.31, "return": 0.67, "drift": 5.0
+    },
+    "hover": {
+      "code": "C2", "label": "多角度悬停", "description": "沿外观、接口和核心部件分别靠近停看，再回整机。",
+      "path": "stops", "transition": 0.39, "drift": 4.0
+    }
+  },
+  "formats": {
+    "1:1":   {"preview": 768, "widths": [1080, 1440, 3840]},
+    "16:9":  {"preview": 960, "widths": [1920, 2560, 3840]},
+    "9:16":  {"preview": 540, "widths": [1080, 1440, 2160]},
+    "3:4":   {"preview": 720, "widths": [1080, 1440, 2880]}
+  }
+}

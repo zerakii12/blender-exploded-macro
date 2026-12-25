@@ -1,5 +1,5 @@
 """Blender 4.5 batch entry point. Run with -b --factory-startup --python-exit-code 1."""
-import argparse, sys, random, math
+import argparse, json, sys, random, math
 from pathlib import Path
 from math import pi, sin, cos, sqrt, tau, atan2, radians, exp
 import bpy
@@ -22,7 +22,7 @@ root = opt.output.expanduser().resolve()
 NFR, FPS = 192, 24
 res = opt.width if opt.width is not None else (960 if mode == "preview" else 2560)
 spp = opt.samples if opt.samples is not None else (10 if mode=="preview" else 24 if shot=="B" else 28)
-stops = [8,49,74,109,130,149,165,190]
+stops = [8,49,109,190] if mode=="preview" else [8,49,74,109,130,149,165,190]
 if res < 64 or res % 32 or spp < 1:
     parser.error("For 16:9 4:2:0 use a width divisible by 32 and positive samples.")
 if opt.frames and (mode != "preview" or not all(1<=t<=NFR for t in opt.frames)):
@@ -80,8 +80,11 @@ for screen in bpy.data.screens:
             view.region_3d.view_camera_zoom=8
 sc.frame_set(49)
 root.mkdir(exist_ok=False,parents=True)
+picks=sorted(set(opt.frames or stops))
+(root/"shot.json").write_text(json.dumps(dict(width=res,height=res*9//16,fps=FPS,count=NFR,picks=picks,
+    preset=shot,mode=mode),indent=2)+"\n",encoding="utf-8")
 if mode=="preview":
-    for f in opt.frames or stops:
+    for f in picks:
         sc.frame_set(f)
         sc.render.filepath=str(root/f"f_{f:04d}.png")
         bpy.ops.render.render(write_still=True)

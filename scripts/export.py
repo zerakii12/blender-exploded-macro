@@ -27,11 +27,20 @@ if args.width is None: args.width=plan.get("width",960 if args.board_only else 2
 if args.fps is None: args.fps=plan.get("fps",24)
 if args.count is None: args.count=plan.get("count",192)
 if args.picks is None: args.picks=plan.get("picks",[8,49,74,109,130,149,165,190])
-square = args.square or bool(plan and plan.get("height")==plan.get("width"))
-height = args.width if square else args.width*9//16
-thumb = "432:432" if square else "608:342"
-if args.width<2 or args.width%(2 if square else 32):
-    parser.error("Width must be even for square frames and divisible by 32 for 16 by 9.")
+if plan.get("width") and plan.get("height"):
+    height, remainder = divmod(args.width * plan["height"], plan["width"])
+elif args.square:
+    height, remainder = args.width, 0
+else:
+    height, remainder = divmod(args.width * 9, 16)
+if min(args.width, height)<2 or remainder or (args.width | height) % 2:
+    parser.error("Use the exact aspect ratio and even pixel dimensions.")
+if args.square and height!=args.width:
+    parser.error("Square override conflicts with shot.json.")
+thumb = {(1,1):"480:480",(16,9):"608:342",(3,4):"360:480",(9,16):"270:480"}
+thumb = next((size for (a,b),size in thumb.items() if a*height==b*args.width), "480:-2")
+cols = 2 if len(args.picks)==4 else min(4,len(args.picks))
+rows = (len(args.picks)+cols-1)//cols
 out = args.output.resolve()
 jpg = out.with_suffix(".jpg")
 if args.board_only:
@@ -63,7 +72,7 @@ with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
     if args.board_only:
         for i,n in enumerate(args.picks):
             shutil.copyfile(folder/f"f_{n:04d}.png",Path(tmp)/f"pick_{i:04d}.png")
-        filt=f"scale={thumb}:flags=lanczos,tile=4x{(len(args.picks)+3)//4}:padding=4:color=0x292929"
+        filt=f"scale={thumb}:flags=lanczos,tile={cols}x{rows}:padding=4:color=0x292929"
         ff("-start_number",0,"-i",Path(tmp)/"pick_%04d.png","-vf",filt,"-frames:v",1,"-q:v",2,"-update",1,grid)
         grid.rename(jpg)
         print(f"Preview board from {len(args.picks)} frames — {jpg}")
@@ -80,7 +89,7 @@ with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
     if len(decoded)!=args.count*16*9*3:
         raise RuntimeError("Decoded length differs from source")
     select="+".join(f"eq(n\\,{f-1})" for f in args.picks)
-    filt=f"select={select},scale={thumb}:flags=lanczos,tile=4x{(len(args.picks)+3)//4}:padding=4:color=0x292929"
+    filt=f"select={select},scale={thumb}:flags=lanczos,tile={cols}x{rows}:padding=4:color=0x292929"
     ff("-i",draft,"-vf",filt,"-frames:v",1,"-q:v",2,"-update",1,grid)
     draft.rename(out)
     grid.rename(jpg)

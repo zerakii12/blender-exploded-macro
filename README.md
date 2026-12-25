@@ -1,90 +1,89 @@
 # Blender Exploded Macro
 
-上传产品细节图，让助手根据外形、材质和装配关系制作 Blender 拆解短片。提供透明工业和银灰棚拍两种风格。
+**把透明工程塑料与精密金属的质感用在你的产品上。** 上传产品图、已有模型或 Blender 工程。可以只做一张整机效果图，只换指定材质，也可以拍一条展示或拆装短片。
 
-**Blender 4.5 LTS · Cycles · 24 fps**
+`$blender-exploded-macro` · Blender 4.5 LTS · Cycles
 
-## Transparent Industrial CGI
+## 先看材质
 
-![透明工程塑料、精密金属和分层装配的八个关键帧](references/transparent.jpg)
+两张图用同一个镜头模组、同一机位和同一组灯光渲染。只改变外壳和饰圈的材质。点击图片可看原图。
 
-透过工程塑料看清内部结构，借金属倒角和反射表现加工精度。零件在空中逐层装配，微距镜头呈现机械联动。适合相机镜头、无人机、机械手表和耳机等产品。
+| L1 · Transparent Industrial CGI | L2 · 银灰棚拍 |
+| :---: | :---: |
+| [![透明工业整机效果图](references/look-transparent.jpg)](references/look-transparent.jpg) | [![银灰棚拍整机效果图](references/look-silver.jpg)](references/look-silver.jpg) |
+| 高透塑料显出壁厚、金属内筒与局部铜色 | 银色表面与石墨色饰件勾出产品轮廓 |
 
-**只需提供产品细节图。** 在支持此技能和本地 Blender 的助手中选择 `$blender-exploded-macro`，上传图片即可。需要指定交付方式时可以这样写。
+> 用 $blender-exploded-macro 把我上传的产品做成透明工程塑料与精密金属的质感。保留整机，给我一张 3:4 效果图。
 
-> 用 $blender-exploded-macro 按我上传的产品细节图做一条透明工业 CGI 拆解动画。保留外形和配色，先给我看关键帧。
+> 用 $blender-exploded-macro 只给这个 .blend 里的外壳换透明塑料，旋钮换拉丝银。保留其他材质、机位和动画，另存一份工程。
 
-助手解读图片，整理零件、材质和运动关系，再调用 Blender。单张外观图无法确定的内部结构会按示意处理。已有模型或尺寸也可一并提供。
+[透明工业材质指南](references/transparent-industrial.md) · [对已有模型单独换材质](references/production.md#已有工程只换材质)
 
-[制作指南](references/transparent-industrial.md) · [查看透明工业模板](assets/transparent/) · [技能说明](SKILL.md)
+## 同一种质感，两种拍法
 
-## 银灰棚拍与多角度悬停
+| 保持整机 · 环绕展示 | 轴向拆解 · 多角度悬停 |
+| :---: | :---: |
+| ![只移动摄影机的 5 秒整机环绕](references/intact.webp) | ![分层、悬停与归位的四张试渲](references/hybrid.jpg) |
+| [5 秒实渲动图](references/intact.webp) · [四张静帧](references/intact.jpg) | [整机、展开、悬停、回装](references/hybrid.jpg) |
 
-整机悬停后沿装配方向分开零件，用五个近景交代结构，最后在镜头回拉时完成组装。默认 2560 × 1440，8 秒。
+风格决定表面、反射、折射和用光。动作决定零件是否移动。运镜决定观众从哪里看。每一项可以单独修改。
 
-为了让模型在不同角度都对得上实物，可以把同款产品的多张照片一起上传。助手会先看现有资料，再提示你补充对当前镜头最有帮助的视角。
+| 选项 | 目前支持 |
+| --- | --- |
+| 视觉风格 | 透明工业、银灰棚拍，也可沿用原产品材质 |
+| 产品动作 | 保持整机、悬浮装配、轴向拆解与归位 |
+| 摄影机 | 整机环绕、微距推进、多角度悬停 |
+| 交付 | 效果图、仅模型或材质、视频或动画工程 |
 
-- **外观**可提供正面、背面、左右侧面和斜视图，必要时加俯视、底视图。
-- **内部结构**可提供已有的内部照片、剖面图、爆炸图或 CAD 模型，尤其是零件与安装位的连接特写。
-- **尺寸**可提供一个已知尺寸，例如壳体宽度、外径或孔距，帮助校准比例。
+> 用 $blender-exploded-macro 做一条 8 秒的透明工业风格耳机短片。保持整机，从充电盒边缘推到转轴，再停在耳机触点，最后拉回全貌。先给我四帧确认。
 
-只有一张图也能先做外形预览。未能确认的内部结构会注明。补图后会用同一模型核对多个角度，再调整拆装路径和微距焦点。[查看补图与建模核对方法](references/modeling.md#多视图与内部结构核对)
+> 用 $blender-exploded-macro 做一个透明工业风格的机械腕表。先正面读盘，再沿表盘轴分层拆开。用多角度悬停依次看表冠、轮系和背透，最后回到整机。
 
-![贴标机与机械腕表同步展开，从五处微距特写回到整机](references/preview.webp)
+## 上传产品后会发生什么
 
-[播放同步样片](references/timing.mp4) · [查看 16 张关键帧](references/frames.jpg) · [阅读技能说明](SKILL.md)
+1. **看资料。** 上传产品细节图即可开始。说明要单图、模型、整机视频或拆装动画。多角度拍摄时，助手会提示最有用的补充视角。需要准确表现内部时再补机芯图、剖面、连接特写或 CAD。不可见的机构需注明推定范围。
+2. **看实图选材质。** 首次选风格时看到上方两张真实渲染。已指定的风格直接沿用。
+3. **视频再选动作和运镜。** 默认保持整机。只换材质保留原机位和运动。静帧只需确定构图。
+4. **定规格。** 常用 1:1、16:9、9:16 或 3:4，视频再定时长。只改材质时沿用原工程规格。
+5. **看试渲。** 视频默认先看自己产品的四张关键帧。可修改到确认再渲染全片。静帧和模型直接检查对应成果。
+6. **收成品。** 按需交付 PNG、可编辑 .blend 副本或 MP4。脚本默认输出无声视频。
 
-## 快速开始
+## 安装和离线选择页
 
-将仓库放到本地技能目录。需要 Blender 4.5 LTS、Python 3 和带 libx264 的 FFmpeg。以下命令适用于 macOS 和 Linux。
+需要支持本地技能和 Blender 的助手。以下命令适用于首次在 macOS 或 Linux 安装。已有安装请保留个人改动后更新。
 
 ```bash
 git clone https://github.com/zerakii12/blender-exploded-macro.git "${CODEX_HOME:-$HOME/.codex}/skills/blender-exploded-macro"
 ```
 
-使用透明工业模板时，默认输出方形 1440 × 1440。要求 4K 时指定 3840 × 3840。导出 10 位 HEVC 需要带 libx265 的 FFmpeg。
-
-### 试渲透明工业模板
-
-在技能根目录运行以下命令可以预览透明装配动作。把 `switch` 换成 `speaker` 可试另一组动作。每次试渲使用新的输出目录。
+在对话里选择 `$blender-exploded-macro` 并上传资料即可。想先对比效果，也可在本地用 Python 3 生成一张独立的选择页。选择页内嵌实渲图和样片，不上传文件。选择后复制指令发给助手。
 
 ```bash
-blender -b --factory-startup --python-exit-code 1 -P assets/transparent/build.py -- switch preview transparent01
-python3 scripts/export.py transparent01 transparent01/picks.jpg --board-only
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/blender-exploded-macro/scripts/choose.py" "$HOME/product-looks.html"
 ```
 
-### 试渲银灰棚拍模板
+## 直接试渲
 
-也可以在对话里指定原有的五机位运镜。
-
-> 用 $blender-exploded-macro 做一条机械腕表多角度悬停拆解广告。先查看我上传的图片，告诉我补充哪些角度或机芯图能让模型更准确。抽出表冠后，依次展开表镜、表盘和机芯。侧拍齿轮，翻到背透，最后拉回完整腕表。先给我看八张关键帧，确认后再渲染。
-
-首次试做可以用这个仓库里的光圈模组。在仓库根目录执行以下命令。把 `product` 换成 `A` 或 `B` 即可查看另外两套示例。
+在仓库根目录运行以下命令。每次使用新的输出目录。第一条生成无拆装整机图，第二条试渲同款产品的多角度悬停拆解，第三条拼成四帧预览。导出或拼图需要 FFmpeg。
 
 ```bash
-blender -b --factory-startup --python-exit-code 1 -P assets/starter/build.py -- product preview review01
-python3 scripts/export.py review01 review01/picks.jpg --board-only
+blender -b --factory-startup --python-exit-code 1 -P assets/transparent/build.py -- product still ../still01 --spec assets/transparent/focus.json --look transparent --aspect 3:4 --width 1080
+blender -b --factory-startup --python-exit-code 1 -P assets/transparent/build.py -- product preview ../review01 --spec assets/transparent/focus.json --look transparent --action explode --camera hover
+python3 scripts/export.py ../review01 ../review01/board.jpg --board-only
 ```
 
-打开 `review01/picks.jpg` 检查构图。制作新产品时，需在工作副本中替换几何、装配关系、焦点和灯位。[完整渲染和导出流程](references/workflow.md)包含 CPU 与 GPU 选项、独立工程和逐帧检查命令。
+助手负责读图建模。脚本读取整理后的产品几何和材质数据。示范用的调焦模组只用于测试，新产品需要建立对应几何。支持原生方形 3840 × 3840、横版 3840 × 2160 与竖版 2160 × 3840。H.264 需要 libx264，10 位 HEVC 需要 libx265。
 
-## 银灰棚拍的五处微距
+[六步技能说明](SKILL.md) · [完整命令与扩展方式](references/production.md) · [风格、动作与镜头目录](assets/transparent/catalog.json) · [多视图建模](references/modeling.md#多视图与内部结构核对)
 
-| 阶段 | 贴标机 | 机械腕表 |
-| --- | --- | --- |
-| 先看外形 | 握把与出料口 | 表盘正面 |
-| 1 · 外部识别件 | 前盖和铰轴 | 下沉小秒盘 |
-| 2 · 内部机构 | 送纸轮 | 摆轮与游丝 |
-| 3 · 侧面微距 | 卷轴辐条 | 轮齿与发条盒 |
-| 4 · 反向观察 | 屏框俯视 | 底盖与背透 |
-| 5 · 独立小件 | 电池和底座 | 表冠和螺纹轴 |
-| 回拉 | 前盖装合 | 完整腕表 |
+## 其他实渲参考
 
-- [建模和材质](references/modeling.md)介绍连接件、倒角、拉丝方向、抛光面与黑色外壳的轮廓光。
-- [镜头节奏表](references/motion.md)列出每次推进和停看的帧段，附遮挡和焦点排查方法。
-- [运动函数](assets/starter/motion.py)分别控制零件轨迹、取景中心和对焦点。
-- [场景检查](scripts/check_scene.py)检查尺寸、帧率、机位方向和首尾归位。检查完仍需观看成片。
+[![透明框架与精密金属的装配和特写](references/style-transparent.jpg)](references/transparent.jpg)
+
+[![机械腕表的多角度悬停](references/style-studio.jpg)](references/frames.jpg)
+
+[键轴和扬声器](references/transparent.jpg) · [贴标机与腕表同步动图](references/preview.webp) · [同步样片](references/timing.mp4) · [五机位节奏表](references/motion.md) · [经典模板](references/workflow.md)
 
 ## English
 
-Attach product detail images and invoke `$blender-exploded-macro`. The assistant identifies components and prepares a local scene description. Unseen internals are treated as illustrative. [Transparent Industrial CGI](references/transparent-industrial.md) combines refractive housings, machined metal, floating assemblies and macro motion in square renders up to 3840 × 3840. The [original studio workflow](references/workflow.md) uses five macro views and returns to the assembled product in a 16:9 frame. Both workflows support editable Blender scenes, preview frames and silent video.
+Attach product images or an existing Blender scene and invoke `$blender-exploded-macro`. Transparent Industrial CGI can be used on its own for a material pass, a still or a fully assembled product film. Choose surface treatment, part motion and camera movement independently. Video projects start with four rendered frames for approval. [Production and extension guide](references/production.md).

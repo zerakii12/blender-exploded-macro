@@ -1,6 +1,8 @@
 # 五处悬停与回位
 
-默认节奏取自[两款 Blender 样片](timing.mp4)，可对照[关键帧](frames.jpg)。时间从第 1 帧算起，秒数为 `(帧号 - 1) / 24`。下表是重建后的 8 秒动画，保留了参考片到装合全景的段落。原参考为 [Frantic 的 Pathfinder Edge](https://www.wearefrantic.com/portfolio/avery-dennison/)。有新的时长或参考时，以新要求为准。
+选择保持整机时可单独使用这些推进与停看动作。把拆离、回装时段用于展示完整轮廓，落点改为产品外侧和透过透明壳可以看清的部位。全程锁住零件。只有需要拆装的镜头才使用下表的零件轨迹。
+
+经典拆装节奏取自[两款 Blender 样片](timing.mp4)，可对照[关键帧](frames.jpg)。时间从第 1 帧算起，秒数为 `(帧号 - 1) / 24`。下表是重建后的 8 秒动画，保留了参考片到装合全景的段落。原参考为 [Frantic 的 Pathfinder Edge](https://www.wearefrantic.com/portfolio/avery-dennison/)。有新的时长或参考时，以新要求为准。
 
 | 帧段 | 推进与停看 | 贴标机 | 腕表 | 迁移到光圈 |
 |---|---|---|---|---|

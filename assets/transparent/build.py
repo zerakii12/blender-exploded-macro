@@ -1,4 +1,4 @@
-"""Blender 4.5 / Cycles. One of two mechanisms, or a product described in a local JSON file."""
+"""Blender 4.5 / Cycles. Modular product builder and two original animated examples."""
 import argparse, json, math, random, sys
 from math import pi, tau, sqrt, atan2, sin, cos, radians, exp, hypot, acos
 from pathlib import Path
@@ -9,23 +9,48 @@ from mathutils import Vector as V, Matrix, Quaternion, Euler
 base = Path(__file__).resolve().parent
 if not bpy.app.background or bpy.data.filepath:
     raise RuntimeError("Start a clean background Blender session without a .blend argument.")
+sys.dont_write_bytecode=True
+sys.path.insert(0,str(base))
+import sequence as seq
+import finish as finishes
+catalog=json.loads((base/'catalog.json').read_text(encoding='utf8'))
 ap = argparse.ArgumentParser()
 ap.add_argument("preset", choices=["switch","speaker","product"])
-ap.add_argument("mode", choices=["preview","scene","render"])
+ap.add_argument("mode", choices=["preview","scene","render","still","model"])
 ap.add_argument("output", type=Path)
 ap.add_argument("--spec", type=Path, help="Local JSON for product, never executed as code.")
 ap.add_argument("--width", type=int)
+ap.add_argument("--aspect", choices=catalog["formats"], default="1:1")
+for key in ("look","action","camera"):
+    ap.add_argument("--"+key,choices=catalog[key+"s"])
 ap.add_argument("--samples", type=int)
 ap.add_argument("--seconds", type=float)
 ap.add_argument("--device", default="AUTO", choices=["AUTO","CPU","METAL","OPTIX","CUDA","HIP","ONEAPI"])
 ap.add_argument("--frames", nargs="+", type=int)
 opt=ap.parse_args(sys.argv[sys.argv.index("--")+1:])
 preset=opt.preset
+static=opt.mode in {"still","model"}
 if (preset=="product") != bool(opt.spec):
     ap.error("Use --spec with product only. For a new product prepare a file from the supplied details.")
 spec=json.loads(opt.spec.read_text(encoding="utf8")) if opt.spec else {}
 if not isinstance(spec,dict):
     ap.error("The product description must be a JSON object.")
+if preset!="product" and (opt.look or opt.action or opt.camera or static):
+    ap.error("Use product with --spec to combine looks, actions and cameras. The two demos have authored timelines.")
+def pick(key,default):
+    value=getattr(opt,key) or spec.get(key,default)
+    if value not in catalog[key+"s"]:
+        ap.error("Unknown "+key+": "+str(value))
+    return value
+look_id=pick("look","transparent")
+action_id=pick("action","intact")
+camera_id=pick("camera","orbit" if action_id=="intact" else "macro")
+if static:
+    if opt.action and opt.action!="intact" or opt.camera:
+        ap.error("Static output uses an assembled pose and a fixed viewpoint. Use --frames in preview for animation poses.")
+    action_id="intact"
+action_def=catalog["actions"][action_id]
+camera_def=catalog["cameras"][camera_id]
 target=opt.output.expanduser().resolve()
 if target.exists():
     ap.error("Choose a new output folder. Previous work is preserved.")
@@ -39,15 +64,28 @@ if not math.isfinite(duration) or duration<1:
 NFR=round(duration*FPS)
 def marker_frame(f):
     return 1+round((f-1)*(NFR-1)/(reference_frames-1))
-res=opt.width if opt.width is not None else (768 if opt.mode=="preview" else 1440)
+try:
+    res,height=seq.dimensions(catalog["formats"][opt.aspect],opt.aspect,opt.width,opt.mode=="preview")
+except ValueError as e:
+    ap.error(str(e))
+aspect=res/height
 spp=opt.samples if opt.samples is not None else (8 if opt.mode=="preview" else 32)
-if res<64 or res%2 or spp<1:
-    ap.error("Use an even positive square size >= 64 and a positive sample count.")
+if spp<1:ap.error("Use positive samples.")
 if opt.frames and (opt.mode!="preview" or not all(1<=f<=NFR for f in opt.frames)):
     ap.error(f"--frames is for preview frames in 1..{NFR}.")
 review={"switch":[1,19,38,54,69,81,92,120],"speaker":[1,36,65,82,86,159,164,240],
         "product":[1,25,51,75,95,118,147,192]}[preset]
-picks=sorted(set(opt.frames or [marker_frame(f) for f in review]))
+if preset=="product":
+    marks=action_def["review"]
+    if opt.mode!="preview":
+        marks=sorted(set(marks+[.12,.40,.76,.93]))
+    picks=sorted(set(1+round(t*(NFR-1)) for t in marks))
+else:
+    if opt.mode=="preview":
+        review={"switch":[1,38,92,120],"speaker":[1,36,86,240]}[preset]
+    picks=sorted(set(marker_frame(f) for f in review))
+if opt.frames:picks=sorted(set(opt.frames))
+if static:picks=[1]
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
@@ -82,7 +120,7 @@ geometry=base.parent/'starter'/'geometry.py'
 exec(compile(geometry.read_text(encoding='utf8'),str(geometry),'exec'),globals())
 src('silk')
 bpy.context.preferences.filepaths.save_version=0
-sc.render.resolution_x=sc.render.resolution_y=res
+sc.render.resolution_x,sc.render.resolution_y=res,height
 sc.render.image_settings.compression=15
 sc.render.image_settings.color_depth='16'
 sc.render.dither_intensity=0.
@@ -116,8 +154,19 @@ if preset=='switch':
 elif preset=='speaker':
     audit_roots=[plate,magnet,topPlate,basket,terminal,coil,spider,leads,cone,edge,rim,fast]
     rest=marker_frame(71)
+if preset!="product":
+    cd.sensor_width*=max(1.,aspect)
+    action_id="assemble"
+if static:
+    sc.frame_end=1
+    NFR=1
 for obj in audit_roots:obj['assembly_group']=True
-sc['style']='Transparent Industrial CGI'
+sc['look_id']=look_id
+sc['action_id']=action_id
+sc['camera_id']="fixed" if static else camera_id if preset=="product" else "authored"
+sc['aspect']=opt.aspect
+sc['output_mode']=opt.mode
+sc['style']='Transparent Industrial CGI' if look_id=='transparent' else catalog['looks'][look_id]['label']
 sc['preset']=preset
 sc['rest_frame']=rest
 sc['review_frames']=picks
@@ -136,7 +185,8 @@ sc.frame_start,sc.frame_end=1,NFR
 sc.frame_set(1)
 sc.render.filepath='//frames/f_'
 target.mkdir(parents=True,exist_ok=False)
-(target/'shot.json').write_text(json.dumps(dict(width=res,height=res,fps=FPS,count=NFR,picks=picks,
+(target/'shot.json').write_text(json.dumps(dict(width=res,height=height,fps=FPS,count=NFR,picks=picks,
+    look=look_id,action=action_id,camera=sc["camera_id"],aspect=opt.aspect,
     preset=preset,mode=opt.mode,rest=rest),indent=2)+'\n',encoding='utf8')
 if opt.mode=='preview':
     for f in picks:
@@ -145,6 +195,9 @@ if opt.mode=='preview':
         bpy.ops.render.render(write_still=True)
 else:
     bpy.ops.wm.save_as_mainfile(filepath=str(target/(preset+'.blend')),compress=True)
+    if opt.mode=='still':
+        sc.render.filepath=str(target/'still.png')
+        bpy.ops.render.render(write_still=True)
     if opt.mode=='render':
         (target/'frames').mkdir()
         sc.render.filepath=str(target/'frames'/'f_')
